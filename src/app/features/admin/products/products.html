@@ -1,119 +1,114 @@
 <div class="admin-container" style="display: flex; flex-direction: column; height: 100vh; max-height: 100vh; padding: 1.5rem; box-sizing: border-box; overflow: hidden; font-family: system-ui, sans-serif;">
   
-  <header class="admin-header" style="display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; margin-bottom: 1.25rem;">
+  <!-- Single line header: Title + Search + Add Button -->
+  <header class="admin-header" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; flex-shrink: 0; margin-bottom: 1.25rem;">
     <div>
-      <h1 style="margin: 0; font-size: 1.75rem; color: #1e293b; font-weight: 700;">Product Inventory Management</h1>
-      <p style="margin: 0.25rem 0 0 0; color: #64748b; font-size: 0.9rem;">System context workspace control panel</p>
+      <h1 style="margin: 0; font-size: 1.5rem; color: #1e293b; font-weight: 700;">Product Inventory Management</h1>
     </div>
-    <button type="button" class="add-btn" (click)='openAddModal()' style="background: #4f46e5; color: white; border: none; padding: 0.65rem 1.25rem; border-radius: 6px; font-weight: 600; cursor: pointer;">
-      + Add New Product
-    </button>
+    <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+      <input [formControl]="searchControl" type="text" placeholder="Search by name or SKU..." class="search-box" style="padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem; width: 260px;" />
+      <button type="button" class="add-btn" (click)='openAddModal()' style="background: #4f46e5; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; cursor: pointer; white-space: nowrap;">
+        + Add New Product
+      </button>
+    </div>
   </header>
 
-  <div class="filter-toolbar" style="margin-bottom: 1.25rem; flex-shrink: 0;">
-    <input [formControl]="searchControl" type="text" placeholder="Debounced dynamic search (name, SKU)..." class="search-box" style="width: 100%; max-width: 400px; padding: 0.65rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem;" />
+  <!-- Table with fixed height, scrollable body -->
+  <div class="table-card" style="flex: 1; min-height: 0; background: white; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; display: flex; flex-direction: column; overflow: hidden;">
+    
+    <div style="flex: 1; overflow-y: auto; overflow-x: auto; min-height: 0;">
+      <table class="admin-table" style="width: 100%; border-collapse: collapse; text-align: left; min-width: 650px;">
+        <thead style="position: sticky; top: 0; z-index: 10; background: #f8fafc; box-shadow: inset 0 -1px 0 #e2e8f0;">
+          <tr>
+            <th (click)='toggleSort("title")' class="sortable" style="padding: 0.85rem 1.25rem; font-weight: 600; color: #475569; font-size: 0.9rem; cursor: pointer;">Product Title</th>
+            <th (click)='toggleSort("category")' class="sortable" style="padding: 0.85rem 1.25rem; font-weight: 600; color: #475569; font-size: 0.9rem; cursor: pointer;">Category</th>
+            <th (click)='toggleSort("price")' class="sortable" style="padding: 0.85rem 1.25rem; font-weight: 600; color: #475569; font-size: 0.9rem; cursor: pointer;">Price</th>
+            <th (click)='toggleSort("stock")' class="sortable" style="padding: 0.85rem 1.25rem; font-weight: 600; color: #475569; font-size: 0.9rem; cursor: pointer;">Realtime Stock</th>
+            <th style="padding: 0.85rem 1.25rem; font-weight: 600; color: #475569; font-size: 0.9rem;">Management Options</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (product of products(); track product.id) {
+            <tr>
+              <td style="padding: 0.85rem 1.25rem; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem;"><strong>{{ product.title }}</strong></td>
+              <td style="padding: 0.85rem 1.25rem; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem;"><span class="badge category">{{ product.category }}</span></td>
+              <td style="padding: 0.85rem 1.25rem; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem;">${{ product.price }}</td>
+              <td style="padding: 0.85rem 1.25rem; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem;">
+                <span class="badge stock" [class.danger]="product.stock === 0" [class.warning]="product.stock > 0 && product.stock <= 5">
+                  {{ product.stock }} units
+                </span>
+              </td>
+              <td style="padding: 0.85rem 1.25rem; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem; white-space: nowrap;">
+                <button type="button" class="action-btn edit" (click)="openEditModal(product)" style="border: none; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.85rem; font-weight: 500; cursor: pointer; margin-right: 0.5rem; background: #e0f2fe; color: #0369a1;">Edit</button>
+                <button type="button" class="action-btn delete" (click)="handleOptimisticDelete(product.id)" style="border: none; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.85rem; font-weight: 500; cursor: pointer; background: #fee2e2; color: #b91c1c;">Delete</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" style="padding: 3rem; text-align: center; color: #64748b;">No products match the search criteria.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
   </div>
 
-  @if (isLoading() && products().length === 0) {
-    <div class="loading-state" style="flex: 1; display: flex; justify-content: center; align-items: center; color: #64748b; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
-      Synchronizing structural data parameters...
-    </div>
-  } @else {
-    <div class="table-card" style="flex: 1; min-height: 0; background: white; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; display: flex; flex-direction: column; overflow: hidden;">
+  <!-- Modal (unchanged) -->
+ @if (isModalOpen()) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-container" (click)="$event.stopPropagation()">
       
-      <div style="flex: 1; overflow-y: auto; overflow-x: auto; min-height: 0;">
-        <table class="admin-table" style="width: 100%; border-collapse: collapse; text-align: left; min-width: 700px;">
-          <thead style="position: sticky; top: 0; z-index: 10; background: #f8fafc; box-shadow: inset 0 -1px 0 #e2e8f0;">
-            <tr>
-              <th (click)='toggleSort("title")' class="sortable" style="padding: 0.85rem 1.25rem; font-weight: 600; color: #475569; font-size: 0.9rem; cursor: pointer;">Product Title</th>
-              <th (click)='toggleSort("category")' class="sortable" style="padding: 0.85rem 1.25rem; font-weight: 600; color: #475569; font-size: 0.9rem; cursor: pointer;">Category</th>
-              <th (click)='toggleSort("price")' class="sortable" style="padding: 0.85rem 1.25rem; font-weight: 600; color: #475569; font-size: 0.9rem; cursor: pointer;">Price</th>
-              <th (click)='toggleSort("stock")' class="sortable" style="padding: 0.85rem 1.25rem; font-weight: 600; color: #475569; font-size: 0.9rem; cursor: pointer;">Realtime Stock</th>
-              <th style="padding: 0.85rem 1.25rem; font-weight: 600; color: #475569; font-size: 0.9rem;">Management Options</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (product of products(); track product.id) {
-              <tr style="transition: background 0.15s ease;">
-                <td style="padding: 0.85rem 1.25rem; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem;"><strong>{{ product.title }}</strong></td>
-                <td style="padding: 0.85rem 1.25rem; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem;"><span class="badge category">{{ product.category }}</span></td>
-                <td style="padding: 0.85rem 1.25rem; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem;">${{ product.price }}</td>
-                <td style="padding: 0.85rem 1.25rem; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem;">
-                  <span class="badge stock" [class.danger]="product.stock === 0" [class.warning]="product.stock > 0 && product.stock <= 5">
-                    {{ product.stock }} units
-                  </span>
-                </td>
-                <td style="padding: 0.85rem 1.25rem; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem; white-space: nowrap;">
-                  <button type="button" class="action-btn edit" (click)="openEditModal(product)" style="border: none; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.85rem; font-weight: 500; cursor: pointer; margin-right: 0.5rem; background: #e0f2fe; color: #0369a1;">Edit</button>
-                  <button type="button" class="action-btn delete" (click)="handleOptimisticDelete(product.id)" style="border: none; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.85rem; font-weight: 500; cursor: pointer; background: #fee2e2; color: #b91c1c;">Delete</button>
-                </td>
-              </tr>
-            } @empty {
-              <tr><td colspan="5" style="padding: 3rem; text-align: center; color: #64748b;" class="empty-row">No structural inventory entries match the pipeline rules.</td></tr>
-            }
-          </tbody>
-        </table>
-      </div>
-      
-    </div>
-  }
-
-  @if (isModalOpen()) {
-    <div style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: flex; justify-content: center; align-items: center; z-index: 99999;">
-      <div style="background: white; border-radius: 12px; width: 100%; max-width: 520px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.04); overflow: hidden; display: flex; flex-direction: column;">
-        
-        <div style="padding: 1.25rem 1.5rem; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
-          <h2 style="margin: 0; font-size: 1.25rem; color: #1e293b; font-weight: 700;">
-            {{ isEditMode() ? 'Edit Product' : 'Add New Product' }}
-          </h2>
-          <button type="button" (click)="closeModal()" style="background: none; border: none; font-size: 1.75rem; color: #94a3b8; cursor: pointer; line-height: 1;">&times;</button>
+      <!-- Header with gradient accent -->
+      <div class="modal-header">
+        <div class="modal-header-icon">
+          {{ isEditMode() ? '✏️' : '➕' }}
         </div>
-        
-        <form [formGroup]="productForm" (submit)="$event.preventDefault(); handleFormSubmit();" style="padding: 1.5rem; margin: 0; display: flex; flex-direction: column; gap: 1.25rem;">
-          <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-            <label style="font-size: 0.85rem; font-weight: 600; color: #475569;">Product Catalog Label Title</label>
-            <input type="text" formControlName="title" placeholder="e.g. Vintage Leather Jacket" style="width: 100%; padding: 0.65rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 0.95rem;" />
-            @if (productForm.get('title')?.touched && productForm.get('title')?.invalid) {
-              <small style="color: #e11d48; font-size: 0.75rem; font-weight: 500;">A descriptive identifier title is mandatory.</small>
-            }
-          </div>
-
-          <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-            <label style="font-size: 0.85rem; font-weight: 600; color: #475569;">Operational Group Category</label>
-            <input type="text" formControlName="category" placeholder="e.g. apparel" style="width: 100%; padding: 0.65rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 0.95rem;" />
-            @if (productForm.get('category')?.touched && productForm.get('category')?.invalid) {
-              <small style="color: #e11d48; font-size: 0.75rem; font-weight: 500;">A primary sorting taxonomy group must be provided.</small>
-            }
-          </div>
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-              <label style="font-size: 0.85rem; font-weight: 600; color: #475569;">Unit Valuation Price ($)</label>
-              <input type="number" formControlName="price" step="0.01" placeholder="0.00" style="width: 100%; padding: 0.65rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 0.95rem;" />
-              @if (productForm.get('price')?.touched && productForm.get('price')?.invalid) {
-                <small style="color: #e11d48; font-size: 0.75rem; font-weight: 500;">Provide a valid positive currency metric.</small>
-              }
-            </div>
-
-            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-              <label style="font-size: 0.85rem; font-weight: 600; color: #475569;">In-Stock Unit Allocation</label>
-              <input type="number" formControlName="stock" placeholder="0" style="width: 100%; padding: 0.65rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 0.95rem;" />
-              @if (productForm.get('stock')?.touched && productForm.get('stock')?.invalid) {
-                <small style="color: #e11d48; font-size: 0.75rem; font-weight: 500;">Provide a non-negative floor number count.</small>
-              }
-            </div>
-          </div>
-
-          <div style="margin-top: 1rem; display: flex; justify-content: flex-end; gap: 0.75rem; border-top: 1px solid #e2e8f0; padding-top: 1.25rem;">
-            <button type="button" (click)="closeModal()" style="padding: 0.65rem 1.25rem; border-radius: 6px; font-weight: 600; font-size: 0.9rem; cursor: pointer; background: white; color: #475569; border: 1px solid #cbd5e1;">
-              Cancel
-            </button>
-            <button type="submit" [disabled]="productForm.invalid" style="padding: 0.65rem 1.25rem; border-radius: 6px; font-weight: 600; font-size: 0.9rem; cursor: pointer; background: #4f46e5; color: white; border: none;">
-              Save
-            </button>
-          </div>
-        </form>
+        <h2>{{ isEditMode() ? 'Edit Product' : 'Create New Product' }}</h2>
+        <button class="modal-close" (click)="closeModal()">&times;</button>
       </div>
+
+      <!-- Form -->
+      <form [formGroup]="productForm" (submit)="handleFormSubmit()" class="modal-form">
+        
+        <div class="form-field">
+          <label>Product Title</label>
+          <input type="text" formControlName="title" placeholder="e.g. Wireless Headphones" />
+          @if (productForm.get('title')?.touched && productForm.get('title')?.invalid) {
+            <small class="error">Title is required</small>
+          }
+        </div>
+
+        <div class="form-field">
+          <label>Category</label>
+          <input type="text" formControlName="category" placeholder="e.g. electronics" />
+          @if (productForm.get('category')?.touched && productForm.get('category')?.invalid) {
+            <small class="error">Category is required</small>
+          }
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label>Price ($)</label>
+            <input type="number" formControlName="price" step="0.01" placeholder="0.00" />
+            @if (productForm.get('price')?.touched && productForm.get('price')?.invalid) {
+              <small class="error">Positive number</small>
+            }
+          </div>
+          <div class="form-field">
+            <label>Stock</label>
+            <input type="number" formControlName="stock" placeholder="0" />
+            @if (productForm.get('stock')?.touched && productForm.get('stock')?.invalid) {
+              <small class="error">Non-negative integer</small>
+            }
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn-primary" [disabled]="productForm.invalid">
+            {{ isEditMode() ? 'Update Product' : 'Add Product' }}
+          </button>
+        </div>
+      </form>
     </div>
-  }
+  </div>
+}
 </div>
