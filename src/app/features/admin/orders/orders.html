@@ -1,0 +1,51 @@
+<div class="orders-split-layout">
+  <div class="main-table-pane">
+    <h2>Customer Order Invoices Log</h2>
+    <table class="orders-table">
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Customer Name</th>
+          <th>Date</th>
+          <th>Grand Total</th>
+          <th>Status Flag</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (order of orderService.allOrders(); track order.id) {
+          <tr (click)="openDetailPanel(order)" style="cursor: pointer;">
+            <td><code>{{ order.id }}</code></td>
+            <td>{{ order.customerName }}</td>
+            <td>{{ order.date }}</td>
+            <td><strong>${{ order.total }}</strong></td>
+            <td><span class="status-indicator" [attr.data-status]="order.status">{{ order.status }}</span></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (selectedOrder(); as current) {
+  <div class="side-panel-drawer">
+    <div class="panel-header">
+      <h3>Invoice Details: {{ current.id }}</h3>
+      <button (click)="closePanel()" class="close-btn">&times;</button>
+    </div>
+    <div class="panel-body">
+      <label>Alter Status Context Layer</label>
+      <select [value]="current.status" (change)="changeStatus($event, current.id)" class="status-select">
+        <option value="Pending">Pending Validation</option>
+        <option value="Confirmed">Confirmed Delivery</option>
+        <option value="Cancelled">Cancelled Order</option>
+      </select>
+
+      <h4>Purchased Line Items</h4>
+      <ul>
+        @for (item of current.items; track item.productId) {
+          <li>{{ item.title }} x {{ item.quantity }} - <strong>${{ item.price * item.quantity }}</strong></li>
+        }
+      </ul>
+    </div>
+  </div>
+}
+</div>

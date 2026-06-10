@@ -1,0 +1,16 @@
+[
+  {
+    "id": "u1",
+    "email": "user1@store.com",
+    "passwordHash": "ef92b778bafe771e8929ac57ec027dcd1301557aaa8f022b9c5c743e41e331d5",
+    "role": "user",
+    "name": "Jane Customer"
+  },
+  {
+    "id": "a1",
+    "email": "admin1@store.com",
+    "passwordHash": "c7ad44cbad762a5da0a452f9e854fdc1e0e69a04421f133ffed39e577e08117c",
+    "role": "admin",
+    "name": "Sarah Admin"
+  }
+]

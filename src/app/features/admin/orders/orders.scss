@@ -1,0 +1,11 @@
+.orders-split-layout { display: flex; gap: 2rem; font-family: sans-serif; padding: 1rem; }
+.main-table-pane { flex: 1; }
+.orders-table { width: 100%; border-collapse: collapse; th, td { padding: 1rem; border-bottom: 1px solid #e2e8f0; text-align: left; } th { background: #f8fafc; } }
+.status-indicator { padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600;
+  &[data-status="Pending"] { background: #fef9c3; color: #a16207; }
+  &[data-status="Confirmed"] { background: #dcfce7; color: #15803d; }
+  &[data-status="Cancelled"] { background: #fee2e2; color: #b91c1c; }
+}
+.side-panel-drawer { width: 380px; background: #f8fafc; border-left: 1px solid #cbd5e1; box-shadow: -4px 0 15px rgba(0,0,0,0.05); padding: 1.5rem; position: sticky; top: 10px; height: fit-content; border-radius: 8px; }
+.panel-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem; margin-bottom: 1rem; h3 { margin: 0; } .close-btn { font-size: 1.5rem; background: none; border: none; cursor: pointer; } }
+.status-select { width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 4px; margin-bottom: 1.5rem; }

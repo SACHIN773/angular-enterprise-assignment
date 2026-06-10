@@ -1,0 +1,40 @@
+<div class="login-wrapper">
+  <div class="login-card">
+    <h2>Secure Gateway Login</h2>
+    <p class="subtitle">Enter your credentials to manage or browse inventory</p>
+
+    @if (isLoading()) {
+      <div class="skeleton-container">
+        <div class="skeleton-line field"></div>
+        <div class="skeleton-line field"></div>
+        <div class="skeleton-line button"></div>
+      </div>
+    } @else {
+      <form [formGroup]="loginForm" (ngSubmit)="handleLogin()">
+        <div class="form-group">
+          <label>Enterprise Email</label>
+          <input formControlName="email" type="email" placeholder="name@store.com" />
+          @if (loginForm.get('email')?.touched && loginForm.get('email')?.invalid) {
+            <small class="error-text">Provide a valid email identity format.</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label>Security Keyphrase</label>
+          <input formControlName="password" type="password" placeholder="••••••••" />
+          @if (loginForm.get('password')?.touched && loginForm.get('password')?.invalid) {
+            <small class="error-text">Secret strings must be at least 6 characters long.</small>
+          }
+        </div>
+
+        @if (errorMessage()) {
+          <div class="auth-error-banner">{{ errorMessage() }}</div>
+        }
+
+        <button type="submit" [disabled]="loginForm.invalid" class="submit-btn">
+          Verify Identity
+        </button>
+      </form>
+    }
+  </div>
+</div>

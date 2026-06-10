@@ -1,0 +1,21 @@
+[
+  {
+    "name": "fullName",
+    "label": "Full Legal Name",
+    "type": "text",
+    "validators": ["required"]
+  },
+  {
+    "name": "requireGateCode",
+    "label": "Does your location require a gate code?",
+    "type": "checkbox",
+    "validators": []
+  },
+  {
+    "name": "gateCode",
+    "label": "Secure Complex Access Code",
+    "type": "text",
+    "validators": ["required"],
+    "visibleWhen": { "field": "requireGateCode", "value": true }
+  }
+]
